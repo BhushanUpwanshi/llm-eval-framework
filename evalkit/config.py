@@ -62,7 +62,7 @@ def get_settings() -> Settings:
     return Settings(
         google_api_key=os.getenv("GOOGLE_API_KEY"),
         groq_api_key=os.getenv("GROQ_API_KEY"),
-        judge_model=os.getenv("JUDGE_MODEL", "gemini-2.5-flash"),
+        judge_model=os.getenv("JUDGE_MODEL", "gemini-3.5-flash"),
         app_model=os.getenv("APP_MODEL", "openai/gpt-oss-120b"),
         suite=suite,
         # Free-tier Gemini allows only a handful of requests per minute.
