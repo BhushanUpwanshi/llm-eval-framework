@@ -5,7 +5,7 @@
 
 An LLM test framework built on DeepEval and pytest (Python). It tests a sample customer-support assistant with three features: a RAG help-center bot, a multi-turn chatbot and a tool-calling agent. The suite covers six areas, from retrieval quality to prompt injection, and gates every run against a score baseline in GitHub Actions.
 
-Everything runs on free tiers. The app under test uses Groq (Llama 3.3 70B), and the judge is Gemini 2.5 Flash. Because they're different model families, the model never grades its own answers.
+Everything runs on free tiers. The app under test uses Groq (OpenAI gpt-oss-120b, an open-weight model), and the judge is Gemini 2.5 Flash. They come from different model families, so the model never grades its own answers.
 
 ## What it tests
 
@@ -37,7 +37,7 @@ evalkit/              the framework
   recorder.py         scores.json, summary.md, GitHub job summary
   regression.py       baseline comparison over shared cases
 datasets/goldens/     one JSON file per area (44 goldens)
-tests/unit/           75 offline tests, no keys needed
+tests/unit/           77 offline tests, no keys needed
 tests/eval/           LLM-judged tests, one file per area
 scripts/              regression gate, batch evaluate()
 ```
@@ -63,7 +63,7 @@ Design decisions:
    - judge model: Flash-Lite has a higher free daily limit, so use it for full runs
 4. When the run finishes, the job summary shows a score table per area, failed checks with the judge's reason, budgets, and the regression result. The HTML report and `scores.json` are in the run's artifacts.
 
-The offline workflow runs lint and the 75 unit tests on every push. It needs no keys and uses no quota.
+The offline workflow runs lint and the 77 unit tests on every push. It needs no keys and uses no quota.
 
 ### Free-tier notes
 
@@ -95,4 +95,4 @@ The LLM tests skip themselves when the keys are missing, so `pytest` with no arg
 
 ## Tech stack
 
-Python 3.12, DeepEval 4.3, pytest, pytest-html, Groq API (OpenAI-compatible), Google Gemini API, pydantic, GitHub Actions, Ruff.
+Python 3.12, DeepEval 4.3, pytest, pytest-html, Groq API (OpenAI-compatible, gpt-oss-120b), Google Gemini API, pydantic, GitHub Actions, Ruff.

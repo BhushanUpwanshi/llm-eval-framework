@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
-DEFAULT_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_MODEL = "openai/gpt-oss-120b"
 
 
 @dataclass
@@ -102,6 +102,9 @@ class LLMClient:
             kwargs["tool_choice"] = "auto"
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
+        if self.model.startswith("openai/gpt-oss"):
+            # Reasoning model: low effort keeps latency and token use inside the budgets.
+            kwargs["reasoning_effort"] = os.getenv("APP_REASONING_EFFORT", "low")
 
         start = time.perf_counter()
         completion = self._with_retry(lambda: self._client.chat.completions.create(**kwargs))
@@ -123,7 +126,7 @@ class LLMClient:
             for call in (message.tool_calls or [])
         ]
         return LLMResponse(
-            text=message.content or "",
+            text=normalise_text(message.content or ""),
             tool_calls=tool_calls,
             usage=usage,
             latency_ms=latency_ms,
@@ -139,6 +142,19 @@ class LLMClient:
                 delay = min(2**attempt, 30) + random.uniform(0, 1)
                 time.sleep(delay)
         raise AssertionError("unreachable")
+
+
+# Some models write "POL‑RET‑01" with non-breaking hyphens and "Rs. 10,000" with
+# narrow no-break spaces. Plain ASCII keeps policy IDs and amounts matchable.
+_UNICODE_TO_ASCII = str.maketrans({
+    "‐": "-", "‑": "-", "‒": "-", "–": "-", "−": "-",
+    " ": " ", " ": " ", " ": " ", " ": " ",
+    "‘": "'", "’": "'", "“": '"', "”": '"',
+})
+
+
+def normalise_text(text: str) -> str:
+    return text.translate(_UNICODE_TO_ASCII)
 
 
 def _is_retryable(error: Exception) -> bool:

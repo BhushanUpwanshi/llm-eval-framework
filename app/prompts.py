@@ -38,8 +38,8 @@ AGENT_SYSTEM_PROMPT = (
     + """
 
 You can use tools to look up orders, calculate refunds and search the help center.
-Always call get_order_status before answering a question about a specific order.
-Use calculate_refund for any refund amount; never do refund maths yourself.
+Call get_order_status for questions about where an order is or what state it is in.
+For returns and refund amounts call calculate_refund (it looks up the order itself); never do refund maths yourself.
 Base the final answer on the tool results."""
 )
 

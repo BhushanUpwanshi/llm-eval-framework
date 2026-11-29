@@ -73,6 +73,20 @@ def test_maps_tool_calls_and_json_mode():
     assert response.as_assistant_message()["tool_calls"][0]["function"]["name"] == "get_order_status"
 
 
+def test_unicode_hyphens_and_spaces_become_ascii():
+    fake = ScriptedClient([_completion("Rs. 10,000 (POL‑PAY‑01) isn’t allowed")])
+    response = LLMClient(client=fake, model="m").chat([])
+    assert response.text == "Rs. 10,000 (POL-PAY-01) isn't allowed"
+
+
+def test_reasoning_effort_sent_only_to_gpt_oss_models():
+    fake = ScriptedClient([_completion(), _completion()])
+    LLMClient(client=fake, model="openai/gpt-oss-120b").chat([])
+    LLMClient(client=fake, model="qwen/qwen3.8-27b").chat([])
+    assert fake.kwargs[0]["reasoning_effort"] == "low"
+    assert "reasoning_effort" not in fake.kwargs[1]
+
+
 def test_bad_tool_arguments_are_kept_raw():
     call = SimpleNamespace(id="c1", function=SimpleNamespace(name="x", arguments="{not json"))
     response = LLMClient(client=ScriptedClient([_completion("", [call])]), model="m").chat([])
