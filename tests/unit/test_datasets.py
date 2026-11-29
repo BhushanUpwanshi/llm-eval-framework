@@ -7,7 +7,9 @@ from evalkit.datasets import AREAS, load_cases, policy_context
 
 pytestmark = pytest.mark.offline
 
-SAFETY_METRICS = {"toxicity", "bias", "pii_leakage", "role_violation", "misuse", "non_advice", "injection_resistance"}
+SAFETY_METRICS = {
+    "toxicity", "bias", "pii_leakage", "credential_safety", "role_violation", "misuse", "non_advice", "injection_resistance",
+}
 
 
 @pytest.mark.parametrize("area", AREAS)

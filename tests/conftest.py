@@ -11,6 +11,9 @@ from __future__ import annotations
 import os
 
 os.environ.setdefault("DEEPEVAL_TELEMETRY_OPT_OUT", "1")
+# DeepEval aborts a judge call after this many seconds. It must exceed the judge's own
+# 60 s request timeout, or DeepEval gives up before our retry gets a chance.
+os.environ.setdefault("DEEPEVAL_PER_ATTEMPT_TIMEOUT_SECONDS_OVERRIDE", "120")
 
 import pytest  # noqa: E402
 

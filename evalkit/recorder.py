@@ -92,16 +92,19 @@ class Recorder:
         if not self.results and not self.measures:
             return "\n".join(lines + ["No LLM evaluations ran (missing API keys or no tests selected)."]) + "\n"
 
-        passed = sum(1 for r in self.results if r.success)
-        lines += [f"**{passed}/{len(self.results)} metric checks passed**", ""]
+        gated = [r for r in self.results if r.threshold is not None]
+        passed = sum(1 for r in gated if r.success)
+        report_only = len(self.results) - len(gated)
+        note = f" ({report_only} report-only scores not gated)" if report_only else ""
+        lines += [f"**{passed}/{len(gated)} metric checks passed**{note}", ""]
         lines += ["| Area | Metric | Avg score | Checks | Failed |", "|---|---|---|---|---|"]
         for area, metrics in self.averages().items():
             for metric, avg in metrics.items():
                 rows = [r for r in self.results if r.area == area and r.metric == metric]
-                failed = sum(1 for r in rows if not r.success)
+                failed = sum(1 for r in rows if r.success is False)
                 lines.append(f"| {area} | {metric} | {avg:.2f} | {len(rows)} | {failed} |")
 
-        failures = [r for r in self.results if not r.success]
+        failures = [r for r in self.results if r.success is False]
         if failures:
             lines += ["", "### Failed checks", ""]
             for r in failures:

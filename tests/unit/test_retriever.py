@@ -63,3 +63,14 @@ def test_paraphrase_without_shared_keywords():
     # loudly once it starts passing, so the limitation note can't go stale.
     rendered = "\n".join(c.render() for c in Retriever().retrieve("Can you deliver to my sister in Dubai?", top_k=3))
     assert "POL-SHP-04" in rendered
+
+
+def test_weak_matches_are_dropped_for_a_single_policy_question(retriever):
+    chunks = retriever.retrieve("How fast is express delivery and what does it cost?")
+    assert chunks[0].heading.endswith("(POL-SHP-01)")
+    assert len(chunks) < 3
+
+
+def test_two_part_question_keeps_both_policies(retriever):
+    rendered = "\n".join(c.render() for c in retriever.retrieve("How long is the laptop warranty, and can I pay for it with no-cost EMI?"))
+    assert "POL-WAR-01" in rendered and "POL-PAY-02" in rendered

@@ -39,11 +39,13 @@ class Settings:
     def has_llm_keys(self) -> bool:
         return bool(self.google_api_key and self.groq_api_key)
 
-    def threshold(self, area: str, metric: str) -> float:
+    def threshold(self, area: str, metric: str) -> float | None:
+        """Pass threshold, or None for a report-only metric."""
         try:
-            return float(self.thresholds[area][metric])
+            value = self.thresholds[area][metric]
         except KeyError as error:
             raise KeyError(f"No threshold for {area}.{metric} in {THRESHOLDS_FILE.name}") from error
+        return None if value is None else float(value)
 
     def budget(self, name: str) -> float:
         return float(self.thresholds["budgets"][name])

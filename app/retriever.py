@@ -101,5 +101,14 @@ class Retriever:
         results.sort(key=lambda pair: pair[0], reverse=True)
         return results
 
-    def retrieve(self, query: str, top_k: int = 3) -> list[Chunk]:
-        return [chunk for _, chunk in self.score(query)[:top_k]]
+    def retrieve(self, query: str, top_k: int = 3, min_relative_score: float = 0.4) -> list[Chunk]:
+        """Top chunks, dropping any that score below min_relative_score x the best match.
+
+        Without the cutoff a clear single-policy question still gets two weak,
+        off-topic chunks, which hurts contextual relevancy and wastes prompt tokens.
+        """
+        scored = self.score(query)[:top_k]
+        if not scored:
+            return []
+        floor = scored[0][0] * min_relative_score
+        return [chunk for score, chunk in scored if score >= floor]

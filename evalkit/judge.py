@@ -3,7 +3,7 @@
 Four things go wrong on a free Gemini key, and this subclass handles each:
   1. Bursts hit the requests-per-minute cap -> calls are spaced out (min_interval_s).
   2. A 429 still happens -> wait for the delay Google suggests, then retry.
-  3. A request stalls -> 90 s timeout, then retry with backoff (also for 5xx).
+  3. A request stalls -> 60 s timeout, then retry with backoff (also for 5xx).
   4. Gemini rejects some DeepEval output schemas (dict fields become
      "additional_properties", which its response_schema doesn't support)
      -> ask for plain JSON instead and validate it against the same schema here.
@@ -28,7 +28,9 @@ from evalkit.config import get_settings
 MAX_ATTEMPTS = 6
 DEFAULT_RETRY_S = 30.0
 MAX_RETRY_S = 65.0  # one per-minute quota window; longer waits look like a hang in CI
-REQUEST_TIMEOUT_MS = 90_000  # without this a stalled Gemini request waits forever
+# Without a timeout a stalled Gemini request waits forever. Keep it under DeepEval's own
+# per-attempt limit (DEEPEVAL_PER_ATTEMPT_TIMEOUT_SECONDS_OVERRIDE, set in conftest) so our retry runs.
+REQUEST_TIMEOUT_MS = 60_000
 
 
 def is_transient(error: BaseException) -> bool:

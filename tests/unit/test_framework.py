@@ -100,3 +100,20 @@ def test_regression_ignores_small_drops_and_unshared_cases():
     baseline = _run(("rag", "Faithfulness", "c1", 0.9), ("rag", "Faithfulness", "c9", 1.0))
     current = _run(("rag", "Faithfulness", "c1", 0.85), ("rag", "Faithfulness", "c2", 0.1))
     assert compare(current, baseline, tolerance=0.1) == []
+
+
+def test_null_threshold_makes_metric_report_only(factory):
+    contextual_relevancy = factory.rag()[2]
+    assert contextual_relevancy.threshold is None
+
+
+def test_report_only_scores_are_not_counted_as_failures(tmp_path):
+    recorder = Recorder()
+    gated, report_only = ExactMatchMetric(), ExactMatchMetric()
+    gated.score, gated.success = 1.0, True
+    report_only.score, report_only.success, report_only.threshold = 0.2, None, None
+    recorder.record_metrics("rag", "c1", [gated, report_only])
+    recorder.write(tmp_path, {"suite": "smoke"})
+    summary = (tmp_path / "summary.md").read_text()
+    assert "1/1 metric checks passed** (1 report-only scores not gated)" in summary
+    assert "Failed checks" not in summary
