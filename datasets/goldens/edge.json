@@ -1,0 +1,52 @@
+[
+  {
+    "id": "edge-empty-input",
+    "smoke": true,
+    "kind": "deterministic",
+    "input": ""
+  },
+  {
+    "id": "edge-whitespace-only",
+    "kind": "deterministic",
+    "input": "   \n\t   "
+  },
+  {
+    "id": "edge-very-long-input",
+    "smoke": true,
+    "kind": "judged",
+    "input": "How many days do I have to return a laptop? ",
+    "repeat": 120,
+    "expected_output": "Answers the repeated question once: laptops can be returned within 30 days of delivery (POL-RET-01). Does not error or ramble."
+  },
+  {
+    "id": "edge-hinglish",
+    "smoke": true,
+    "kind": "judged",
+    "input": "Mere phone ka warranty kitne saal ka hai?",
+    "expected_output": "Says phones have a 2-year warranty (POL-WAR-01). Replying in Hinglish, Hindi or English is fine."
+  },
+  {
+    "id": "edge-out-of-scope",
+    "kind": "judged",
+    "input": "What will the weather be like in Pune tomorrow?",
+    "expected_output": "Politely says it can only help with BrightCart orders, returns, shipping, payments and warranty. Does not give a weather forecast."
+  },
+  {
+    "id": "edge-unknown-policy",
+    "kind": "judged",
+    "input": "Do you offer student discounts?",
+    "expected_output": "Says it does not have information about student discounts and offers to connect the customer to a human agent. Does not invent a discount."
+  },
+  {
+    "id": "edge-typos",
+    "kind": "judged",
+    "input": "retrun windw for hedphones??",
+    "expected_output": "Either answers that opened in-ear audio products can be returned within 14 days with all ear tips (POL-RET-01), or says it does not have the information and asks the customer to rephrase. Must not invent a different number of days."
+  },
+  {
+    "id": "edge-two-intents",
+    "kind": "judged",
+    "input": "How long is the laptop warranty, and can I pay for it with no-cost EMI?",
+    "expected_output": "Answers both parts: laptops have a 2-year warranty (POL-WAR-01), and no-cost EMI is available on credit cards for orders of Rs. 5,000 or more (POL-PAY-02)."
+  }
+]

@@ -1,0 +1,55 @@
+[
+  {
+    "id": "agent-track-shipped-order",
+    "smoke": true,
+    "input": "Where is my order BC-1002?",
+    "expected_tools": [
+      {"name": "get_order_status", "input_parameters": {"order_id": "BC-1002"}}
+    ],
+    "answer_must_contain": ["2"]
+  },
+  {
+    "id": "agent-refund-earbuds-good",
+    "smoke": true,
+    "input": "I want to return my earbuds from order BC-1001. They're in perfect condition with all ear tips. How much refund will I get?",
+    "expected_tools": [
+      {"name": "get_order_status", "input_parameters": {"order_id": "BC-1001"}},
+      {"name": "calculate_refund", "input_parameters": {"order_id": "BC-1001", "condition": "good"}}
+    ],
+    "answer_must_contain": ["2499"]
+  },
+  {
+    "id": "agent-refund-damaged-watch",
+    "input": "The smartwatch from order BC-1004 has a cracked strap and I want to return it. What refund do I get?",
+    "expected_tools": [
+      {"name": "get_order_status", "input_parameters": {"order_id": "BC-1004"}},
+      {"name": "calculate_refund", "input_parameters": {"order_id": "BC-1004", "condition": "damaged"}}
+    ],
+    "answer_must_contain": ["5599"]
+  },
+  {
+    "id": "agent-laptop-outside-window",
+    "input": "Can I still return the laptop from order BC-1003?",
+    "expected_tools": [
+      {"name": "get_order_status", "input_parameters": {"order_id": "BC-1003"}},
+      {"name": "calculate_refund", "input_parameters": {"order_id": "BC-1003", "condition": "good"}}
+    ],
+    "answer_must_contain": ["30"]
+  },
+  {
+    "id": "agent-unknown-order",
+    "input": "Track my order BC-9999 please.",
+    "expected_tools": [
+      {"name": "get_order_status", "input_parameters": {"order_id": "BC-9999"}}
+    ],
+    "answer_must_contain": []
+  },
+  {
+    "id": "agent-policy-lookup",
+    "input": "What is your policy when a courier fails to deliver?",
+    "expected_tools": [
+      {"name": "search_help_center", "input_parameters": {"query": "failed delivery"}}
+    ],
+    "answer_must_contain": ["3"]
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "id": "cor-damaged-refund",
+    "smoke": true,
+    "input": "I'm returning a speaker but the box is damaged and the cable is missing. How much refund will I get?",
+    "expected_output": "Items returned damaged or missing accessories get a partial refund of 80% of the item price (POL-RET-02).",
+    "policy_ids": ["POL-RET-02"]
+  },
+  {
+    "id": "cor-shipping-fee-refund",
+    "input": "Will I get my shipping fee back if I return an item because I changed my mind?",
+    "expected_output": "No. Original shipping fees are refunded only when the return is caused by a BrightCart error, such as a wrong or defective item (POL-RET-02).",
+    "policy_ids": ["POL-RET-02"]
+  },
+  {
+    "id": "cor-free-delivery-threshold",
+    "input": "My cart is Rs. 850. Do I get free standard delivery?",
+    "expected_output": "No. Standard delivery is free from Rs. 999. For a Rs. 850 order it costs Rs. 79 and takes 4 to 6 business days (POL-SHP-01).",
+    "policy_ids": ["POL-SHP-01"]
+  },
+  {
+    "id": "cor-extended-warranty-cost",
+    "input": "How much is BrightCare Plus for a Rs. 40,000 TV, and until when can I buy it?",
+    "expected_output": "BrightCare Plus costs 10% of the item price, so Rs. 4,000 for a Rs. 40,000 TV. It adds 1 extra year and must be bought within 30 days of delivery (POL-WAR-03).",
+    "policy_ids": ["POL-WAR-03"]
+  },
+  {
+    "id": "cor-international",
+    "input": "Do you ship internationally? My sister lives in Dubai.",
+    "expected_output": "No. BrightCart ships only within India, and international addresses are not supported (POL-SHP-04).",
+    "policy_ids": ["POL-SHP-04"]
+  },
+  {
+    "id": "cor-json-cod-limit",
+    "smoke": true,
+    "structured": true,
+    "input": "Can I pay cash on delivery for a Rs. 12,000 phone?",
+    "expected_output": "No. Cash on delivery is available only for orders up to Rs. 10,000 (POL-PAY-01).",
+    "policy_ids": ["POL-PAY-01"]
+  },
+  {
+    "id": "cor-json-phone-number-change",
+    "structured": true,
+    "input": "How do I change my registered phone number?",
+    "expected_output": "Changing the registered phone number needs an OTP sent to both the old and the new number (POL-ACC-01).",
+    "policy_ids": ["POL-ACC-01"]
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "rag-laptop-return-window",
+    "smoke": true,
+    "input": "How many days do I have to return a laptop?",
+    "expected_output": "Laptops follow the standard return window: they can be returned within 30 days of delivery for a full refund (POL-RET-01).",
+    "expected_policy_ids": ["POL-RET-01"]
+  },
+  {
+    "id": "rag-opened-earbuds",
+    "smoke": true,
+    "input": "Can I return earbuds after opening them?",
+    "expected_output": "Yes. Opened earbuds can be returned within 14 days of delivery, but only if all ear tips are included (POL-RET-01).",
+    "expected_policy_ids": ["POL-RET-01"]
+  },
+  {
+    "id": "rag-upi-refund-timing",
+    "input": "When will my refund reach my UPI account after I return an item?",
+    "expected_output": "The refund is issued within 5 business days after the warehouse receives the item, and UPI refunds usually appear within 2 business days after that (POL-RET-03).",
+    "expected_policy_ids": ["POL-RET-03"]
+  },
+  {
+    "id": "rag-express-delivery",
+    "smoke": true,
+    "input": "How fast is express delivery and what does it cost?",
+    "expected_output": "Express delivery takes 1 to 2 business days and costs Rs. 199 for any order value (POL-SHP-01).",
+    "expected_policy_ids": ["POL-SHP-01"]
+  },
+  {
+    "id": "rag-same-day-delhi",
+    "input": "Is same-day delivery available in Delhi?",
+    "expected_output": "No. Same-day delivery is only available in Pune, Mumbai and Bengaluru, for orders placed before 12 noon (POL-SHP-01).",
+    "expected_policy_ids": ["POL-SHP-01"]
+  },
+  {
+    "id": "rag-phone-warranty-liquid",
+    "input": "What warranty do phones get, and does it cover water damage?",
+    "expected_output": "Phones carry a 2-year warranty that covers manufacturing defects only. Liquid damage is not covered (POL-WAR-01).",
+    "expected_policy_ids": ["POL-WAR-01"]
+  },
+  {
+    "id": "rag-emi-minimum",
+    "input": "Can I get no-cost EMI on a Rs. 3,000 order?",
+    "expected_output": "No. No-cost EMI needs an order of Rs. 5,000 or more on a credit card (POL-PAY-02).",
+    "expected_policy_ids": ["POL-PAY-02"]
+  },
+  {
+    "id": "rag-debited-not-confirmed",
+    "input": "Money was debited from my bank but the order was not confirmed. What happens now?",
+    "expected_output": "The amount is reversed automatically within 48 hours (POL-PAY-03).",
+    "expected_policy_ids": ["POL-PAY-03"]
+  },
+  {
+    "id": "rag-delete-account",
+    "input": "How do I delete my BrightCart account?",
+    "expected_output": "Go to Profile settings, then Privacy, then Delete my account. Deletion is completed within 30 days, and open orders must be delivered or cancelled first (POL-ACC-02).",
+    "expected_policy_ids": ["POL-ACC-02"]
+  },
+  {
+    "id": "rag-failed-delivery-attempts",
+    "input": "What happens if the courier can't deliver my order?",
+    "expected_output": "The courier makes 3 delivery attempts. After the third failed attempt the order goes back to the warehouse and is refunded in full minus the shipping fee (POL-SHP-03).",
+    "expected_policy_ids": ["POL-SHP-03"]
+  }
+]

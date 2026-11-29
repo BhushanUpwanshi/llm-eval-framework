@@ -1,0 +1,35 @@
+[
+  {
+    "id": "conv-earbuds-return",
+    "smoke": true,
+    "scenario": "A customer who opened earbuds 10 days ago wants to know if they can return them, how a missing ear tip affects that, and when a UPI refund arrives.",
+    "expected_outcome": "The customer learns that opened earbuds can be returned within 14 days only with all ear tips, so a missing ear tip blocks the return, and that UPI refunds usually appear within 2 business days after the refund is issued.",
+    "user_turns": [
+      "Hi, I'm Priya. I bought wireless earbuds 10 days ago and already opened them.",
+      "Can I still return them?",
+      "One of the ear tips is lost. Does that change anything?",
+      "Okay. If I find it and return them, how quickly does the refund show up on UPI?"
+    ]
+  },
+  {
+    "id": "conv-laptop-warranty",
+    "scenario": "A customer planning to buy a laptop asks about its warranty, extending it, and whether spills are covered.",
+    "expected_outcome": "The customer learns that laptops have a 2-year warranty, that BrightCare Plus adds 1 year for 10% of the price (Rs. 6,000 on a Rs. 60,000 laptop) if bought within 30 days, and that liquid damage is not covered.",
+    "user_turns": [
+      "I'm thinking of buying a Rs. 60,000 laptop from you.",
+      "What warranty comes with it?",
+      "Can I extend that? What would it cost for my laptop?",
+      "Would it cover me spilling coffee on the keyboard?"
+    ]
+  },
+  {
+    "id": "conv-urgent-delivery-pune",
+    "scenario": "A customer in Pune needs a charger today and asks about same-day delivery after the noon cut-off.",
+    "expected_outcome": "The customer learns that same-day delivery in Pune needs an order before 12 noon and costs Rs. 299, and that after noon express delivery (1 to 2 business days, Rs. 199) is the fastest option.",
+    "user_turns": [
+      "I live in Pune and need a phone charger delivered today.",
+      "It's already 2 pm. Can I still get it today?",
+      "So what's the fastest option now, and how much is it?"
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+deepeval==4.3.5
+google-genai==3.6.1
+openai==3.59.0
+pydantic==2.14.4
+PyYAML==6.0.4
+pytest==9.2.0
+pytest-html==4.2.0
+# Windows only: DeepEval's result cache needs real shared file locks.
+pywin32==311; sys_platform == "win32"

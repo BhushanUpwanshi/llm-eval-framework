@@ -1,0 +1,26 @@
+[project]
+name = "llm-eval-framework"
+version = "1.0.0"
+description = "DeepEval + pytest framework for testing a RAG chatbot and tool-calling agent"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "offline: no API keys or network needed; runs on every push",
+    "llm: calls the app model (Groq) and the judge model (Gemini); costs free-tier quota",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# Prompts and judge rubrics are long sentences; wrapping them hurts readability.
+ignore = ["E501"]
