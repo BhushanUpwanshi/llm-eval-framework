@@ -160,11 +160,12 @@ class MetricFactory:
         ]
 
     # 5. Agent --------------------------------------------------------------
-    def agent(self, available_tools: list[ToolCall]) -> list[BaseMetric]:
+    def agent(self, available_tools: list[ToolCall], task: str | None = None) -> list[BaseMetric]:
         return [
             ToolCorrectnessMetric(available_tools=available_tools, **self._kw("agent", "tool_correctness")),
             ArgumentCorrectnessMetric(**self._kw("agent", "argument_correctness")),
-            TaskCompletionMetric(**self._kw("agent", "task_completion")),
+            # Without an explicit task the judge infers one, and reads "order not found" as a failed task.
+            TaskCompletionMetric(task=task, **self._kw("agent", "task_completion")),
         ]
 
     # 6. Edge cases ---------------------------------------------------------

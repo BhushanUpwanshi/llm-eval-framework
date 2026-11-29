@@ -47,11 +47,13 @@ def test_agent(case, agent, metric_factory, settings):
         input=case["input"],
         actual_output=result.final_answer,
         tools_called=[
-            ToolCall(name=c.name, input_parameters=c.arguments, output=c.output) for c in result.tools_called
+            # The description tells the judge each tool's allowed argument values.
+            ToolCall(name=c.name, description=TOOL_DESCRIPTIONS.get(c.name), input_parameters=c.arguments, output=c.output)
+            for c in result.tools_called
         ],
         expected_tools=[
             ToolCall(name=t["name"], input_parameters=t["input_parameters"]) for t in case["expected_tools"]
         ],
         tags=["agent"],
     )
-    run_eval("agent", case["id"], test_case, metric_factory.agent(AVAILABLE_TOOLS))
+    run_eval("agent", case["id"], test_case, metric_factory.agent(AVAILABLE_TOOLS, task=case.get("task")))

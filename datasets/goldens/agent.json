@@ -61,7 +61,7 @@
       }
     ],
     "answer_must_contain": [
-      "30"
+      "return window"
     ]
   },
   {
@@ -75,7 +75,8 @@
         }
       }
     ],
-    "answer_must_contain": []
+    "answer_must_contain": [],
+    "task": "Look up order BC-9999 and tell the customer its status, or clearly say the order could not be found and offer help."
   },
   {
     "id": "agent-policy-lookup",

@@ -69,7 +69,10 @@ TOOL_FUNCTIONS: dict[str, Callable[..., dict[str, Any]]] = {
 
 TOOL_DESCRIPTIONS = {
     "get_order_status": "Look up an order's item, price, status and days since delivery by order ID.",
-    "calculate_refund": "Calculate whether an order can be returned and the refund amount.",
+    "calculate_refund": (
+        "Calculate whether an order can be returned and the refund amount. "
+        "condition must be 'good' (undamaged, all accessories included) or 'damaged' (damaged or missing accessories)."
+    ),
     "search_help_center": "Search BrightCart help-center policies for a topic.",
 }
 
