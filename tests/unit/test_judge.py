@@ -116,3 +116,11 @@ def test_daily_quota_fails_fast_without_retrying(judge, monkeypatch):
     with pytest.raises(judge_module.DailyQuotaExhausted, match="JUDGE_MODEL"):
         judge.generate("prompt")
     assert len(seen) == 1
+
+
+def test_overload_backoff_is_longer_than_network_backoff():
+    from google.genai.errors import ServerError
+
+    overloaded = ServerError(503, {"error": {"code": 503, "message": "high demand"}})
+    assert [judge_module.backoff_seconds(overloaded, n) for n in range(1, 6)] == [10, 20, 40, 60, 60]
+    assert judge_module.backoff_seconds(TimeoutError(), 1) == 2

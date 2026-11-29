@@ -117,3 +117,17 @@ def test_report_only_scores_are_not_counted_as_failures(tmp_path):
     summary = (tmp_path / "summary.md").read_text()
     assert "1/1 metric checks passed** (1 report-only scores not gated)" in summary
     assert "Failed checks" not in summary
+
+
+def test_regression_gate_skips_runs_from_a_different_judge(tmp_path):
+    import subprocess
+    import sys
+
+    row = {"area": "rag", "metric": "Faithfulness", "case_id": "c1"}
+    (tmp_path / "base.json").write_text(json.dumps({"judge_model": "judge-a", "results": [{**row, "score": 1.0}]}))
+    (tmp_path / "cur.json").write_text(json.dumps({"judge_model": "judge-b", "results": [{**row, "score": 0.0}]}))
+    result = subprocess.run(
+        [sys.executable, "scripts/compare_scores.py", "--current", str(tmp_path / "cur.json"), "--baseline", str(tmp_path / "base.json")],
+        capture_output=True, text=True, env={k: v for k, v in __import__("os").environ.items() if k != "GITHUB_STEP_SUMMARY"},
+    )
+    assert result.returncode == 0 and "Skipped" in result.stdout

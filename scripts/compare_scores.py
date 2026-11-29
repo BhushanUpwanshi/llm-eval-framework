@@ -59,6 +59,15 @@ def main() -> int:
     tolerance = float(load_thresholds()["regression"]["tolerance"])
     current = json.loads(args.current.read_text(encoding="utf-8"))
     baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
+
+    # Different judges score differently, so a cross-judge comparison would flag noise as regressions.
+    if current.get("judge_model") != baseline.get("judge_model"):
+        _summary(
+            f"### Regression gate\nSkipped: this run was judged by `{current.get('judge_model')}` but the baseline "
+            f"by `{baseline.get('judge_model')}`. Scores from different judges are not comparable."
+        )
+        return 0
+
     regressions = compare(current, baseline, tolerance)
 
     if not regressions:

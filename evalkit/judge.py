@@ -29,7 +29,7 @@ MAX_ATTEMPTS = 6
 DEFAULT_RETRY_S = 30.0
 MAX_RETRY_S = 65.0  # one per-minute quota window; longer waits look like a hang in CI
 # Without a timeout a stalled Gemini request waits forever. Keep it under DeepEval's own
-# per-attempt limit (DEEPEVAL_PER_ATTEMPT_TIMEOUT_SECONDS_OVERRIDE, set in conftest) so our retry runs.
+# per-attempt limit (DEEPEVAL_PER_ATTEMPT_TIMEOUT_SECONDS_OVERRIDE, set in the workflow and conftest) so our retry runs.
 REQUEST_TIMEOUT_MS = 60_000
 
 
@@ -54,6 +54,13 @@ class DailyQuotaExhausted(RuntimeError):
 
 def is_daily_quota(error: Exception) -> bool:
     return getattr(error, "code", None) == 429 and "PerDay" in str(error)
+
+
+def backoff_seconds(error: BaseException, attempt: int) -> float:
+    """503 overload spikes need longer pauses than a dropped connection."""
+    if isinstance(error, ServerError):
+        return min(10.0 * 2 ** (attempt - 1), 60.0)  # 10, 20, 40, 60, 60
+    return min(2.0**attempt, 30.0)
 
 
 def _log_retry(reason: str, wait_s: float, attempt: int) -> None:
@@ -120,8 +127,9 @@ class ThrottledGeminiJudge(GeminiModel):
             except Exception as error:  # noqa: BLE001 - filtered by is_transient
                 if attempt == MAX_ATTEMPTS or not is_transient(error):
                     raise
-                _log_retry(f"{type(error).__name__}", min(2**attempt, 30), attempt)
-                time.sleep(min(2**attempt, 30))
+                wait = backoff_seconds(error, attempt)
+                _log_retry(f"{type(error).__name__}", wait, attempt)
+                time.sleep(wait)
         raise AssertionError("unreachable")
 
     def generate(self, prompt: str, schema: Any = None, *args, **kwargs):
@@ -158,8 +166,9 @@ class ThrottledGeminiJudge(GeminiModel):
             except Exception as error:  # noqa: BLE001 - filtered by is_transient
                 if attempt == MAX_ATTEMPTS or not is_transient(error):
                     raise
-                _log_retry(f"{type(error).__name__}", min(2**attempt, 30), attempt)
-                await asyncio.sleep(min(2**attempt, 30))
+                wait = backoff_seconds(error, attempt)
+                _log_retry(f"{type(error).__name__}", wait, attempt)
+                await asyncio.sleep(wait)
         raise AssertionError("unreachable")
 
     async def a_generate(self, prompt: str, schema: Any = None, *args, **kwargs):

@@ -16,7 +16,7 @@ on:
         options: [all, rag_quality, correctness, safety, conversation, agent, edge_and_budgets]
         default: all
       judge_model:
-        description: "Gemini judge. Flash-Lite models have a usable free daily limit; gemini-3.5-flash allows only ~20 requests a day."
+        description: "Gemini judge. Use gemini-3.5-flash-lite (the baseline judge); 3.1-flash-lite is a backup when its quota is used up. gemini-3.5-flash allows only ~20 requests a day."
         type: choice
         options: [gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3.5-flash]
         default: gemini-3.5-flash-lite
@@ -40,6 +40,8 @@ jobs:
       DEEPEVAL_TELEMETRY_OPT_OUT: "1"
       # Without this Python buffers output in CI and the log stays empty until the end.
       PYTHONUNBUFFERED: "1"
+      # DeepEval reads this before conftest runs, so it has to be set here. Must exceed the judge's 60 s request timeout.
+      DEEPEVAL_PER_ATTEMPT_TIMEOUT_SECONDS_OVERRIDE: "120"
     steps:
       - uses: actions/checkout@v4
 
