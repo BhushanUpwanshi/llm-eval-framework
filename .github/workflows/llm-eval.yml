@@ -55,7 +55,6 @@ jobs:
           gemini=$(curl -s -o /dev/null -w "%{http_code}" -H "x-goog-api-key: $GOOGLE_API_KEY" https://generativelanguage.googleapis.com/v1beta/models)
           echo "Groq: HTTP $groq | Gemini: HTTP $gemini"
           case "$GROQ_API_KEY" in gsk_*) ;; *) echo "::warning::GROQ_API_KEY does not start with gsk_ (keys swapped?)";; esac
-          case "$GOOGLE_API_KEY" in AIza*) ;; *) echo "::warning::GOOGLE_API_KEY does not start with AIza (keys swapped?)";; esac
           if [ "$groq" != "200" ]; then
             echo "::error::Groq rejected GROQ_API_KEY (HTTP $groq). Create a new key at console.groq.com/keys and update the secret."
             fail=1
