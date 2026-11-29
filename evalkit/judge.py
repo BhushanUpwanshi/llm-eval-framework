@@ -1,9 +1,10 @@
 """The LLM judge: Gemini through DeepEval's native GeminiModel, hardened for the free tier.
 
-Three things go wrong on a free Gemini key, and this subclass handles each:
+Four things go wrong on a free Gemini key, and this subclass handles each:
   1. Bursts hit the requests-per-minute cap -> calls are spaced out (min_interval_s).
   2. A 429 still happens -> wait for the delay Google suggests, then retry.
-  3. Gemini rejects some DeepEval output schemas (dict fields become
+  3. A request stalls -> 90 s timeout, then retry with backoff (also for 5xx).
+  4. Gemini rejects some DeepEval output schemas (dict fields become
      "additional_properties", which its response_schema doesn't support)
      -> ask for plain JSON instead and validate it against the same schema here.
 """
@@ -13,25 +14,51 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import sys
 import threading
 import time
 from functools import lru_cache
 from typing import Any
 
 from deepeval.models import GeminiModel
-from google.genai.errors import ClientError
+from google.genai.errors import ClientError, ServerError
 
 from evalkit.config import get_settings
 
 MAX_ATTEMPTS = 6
 DEFAULT_RETRY_S = 30.0
+MAX_RETRY_S = 65.0  # one per-minute quota window; longer waits look like a hang in CI
+REQUEST_TIMEOUT_MS = 90_000  # without this a stalled Gemini request waits forever
+
+
+def is_transient(error: BaseException) -> bool:
+    """Worth retrying: Gemini 5xx, or a timeout / dropped connection from whichever HTTP library is underneath."""
+    if isinstance(error, (ServerError, TimeoutError, ConnectionError)):
+        return True
+    names = {cls.__name__ for cls in type(error).__mro__}
+    return any("Timeout" in name or "ConnectError" in name or "ConnectionError" in name for name in names)
 _JSON_INSTRUCTION = "\n\nReturn only one JSON object, no prose and no code fences, that matches this JSON schema:\n"
 
 
 def retry_delay_seconds(error: Exception) -> float:
     """Google puts the suggested wait in the error body, e.g. 'retryDelay': '23s'."""
     match = re.search(r"retryDelay['\"]?\s*[:=]\s*['\"]?(\d+(?:\.\d+)?)s", str(error))
-    return float(match.group(1)) + 1 if match else DEFAULT_RETRY_S
+    return min(float(match.group(1)) + 1, MAX_RETRY_S) if match else DEFAULT_RETRY_S
+
+
+class DailyQuotaExhausted(RuntimeError):
+    """The free tier's requests-per-day cap is used up; retrying won't help until it resets."""
+
+
+def is_daily_quota(error: Exception) -> bool:
+    return getattr(error, "code", None) == 429 and "PerDay" in str(error)
+
+
+def _log_retry(reason: str, wait_s: float, attempt: int) -> None:
+    # sys.__stdout__ bypasses pytest's capture so the wait is visible in CI logs.
+    stream = sys.__stdout__ or sys.stdout
+    stream.write(f"[judge] {reason}; retry {attempt}/{MAX_ATTEMPTS - 1} in {wait_s:.0f}s\n")
+    stream.flush()
 
 
 def is_schema_rejection(error: Exception, schema: Any) -> bool:
@@ -77,10 +104,22 @@ class ThrottledGeminiJudge(GeminiModel):
             try:
                 return super().generate(prompt, schema, *args, **kwargs)
             except ClientError as error:
+                if is_daily_quota(error):
+                    raise DailyQuotaExhausted(
+                        f"Gemini free-tier daily quota used up for {self.name}. "
+                        "Run again with another JUDGE_MODEL (e.g. gemini-3.1-flash-lite) or after the daily reset."
+                    ) from error
                 if error.code == 429 and attempt < MAX_ATTEMPTS:
-                    time.sleep(retry_delay_seconds(error))
+                    wait = retry_delay_seconds(error)
+                    _log_retry("rate limited (429)", wait, attempt)
+                    time.sleep(wait)
                     continue
                 raise
+            except Exception as error:  # noqa: BLE001 - filtered by is_transient
+                if attempt == MAX_ATTEMPTS or not is_transient(error):
+                    raise
+                _log_retry(f"{type(error).__name__}", min(2**attempt, 30), attempt)
+                time.sleep(min(2**attempt, 30))
         raise AssertionError("unreachable")
 
     def generate(self, prompt: str, schema: Any = None, *args, **kwargs):
@@ -103,10 +142,22 @@ class ThrottledGeminiJudge(GeminiModel):
             try:
                 return await super().a_generate(prompt, schema, *args, **kwargs)
             except ClientError as error:
+                if is_daily_quota(error):
+                    raise DailyQuotaExhausted(
+                        f"Gemini free-tier daily quota used up for {self.name}. "
+                        "Run again with another JUDGE_MODEL (e.g. gemini-3.1-flash-lite) or after the daily reset."
+                    ) from error
                 if error.code == 429 and attempt < MAX_ATTEMPTS:
-                    await asyncio.sleep(retry_delay_seconds(error))
+                    wait = retry_delay_seconds(error)
+                    _log_retry("rate limited (429)", wait, attempt)
+                    await asyncio.sleep(wait)
                     continue
                 raise
+            except Exception as error:  # noqa: BLE001 - filtered by is_transient
+                if attempt == MAX_ATTEMPTS or not is_transient(error):
+                    raise
+                _log_retry(f"{type(error).__name__}", min(2**attempt, 30), attempt)
+                await asyncio.sleep(min(2**attempt, 30))
         raise AssertionError("unreachable")
 
     async def a_generate(self, prompt: str, schema: Any = None, *args, **kwargs):
@@ -129,4 +180,6 @@ def get_judge() -> ThrottledGeminiJudge:
         api_key=settings.google_api_key,
         temperature=0,
         min_interval_s=settings.judge_min_interval_s,
+        # Extra kwargs go to google.genai.Client; timeout is in milliseconds.
+        http_options={"timeout": REQUEST_TIMEOUT_MS},
     )

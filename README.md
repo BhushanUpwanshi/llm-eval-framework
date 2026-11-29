@@ -5,7 +5,7 @@
 
 An LLM test framework built on DeepEval and pytest (Python). It tests a sample customer-support assistant with three features: a RAG help-center bot, a multi-turn chatbot and a tool-calling agent. The suite covers six areas, from retrieval quality to prompt injection, and gates every run against a score baseline in GitHub Actions.
 
-Everything runs on free tiers. The app under test uses Groq (OpenAI gpt-oss-120b, an open-weight model), and the judge is Gemini 3.5 Flash. They come from different model families, so the model never grades its own answers.
+Everything runs on free tiers. The app under test uses Groq (OpenAI gpt-oss-120b, an open-weight model), and the judge is Gemini 3.5 Flash-Lite. They come from different model families, so the model never grades its own answers.
 
 ## What it tests
 
@@ -37,7 +37,7 @@ evalkit/              the framework
   recorder.py         scores.json, summary.md, GitHub job summary
   regression.py       baseline comparison over shared cases
 datasets/goldens/     one JSON file per area (44 goldens)
-tests/unit/           86 offline tests, no keys needed
+tests/unit/           90 offline tests, no keys needed
 tests/eval/           LLM-judged tests, one file per area
 scripts/              regression gate, batch evaluate()
 ```
@@ -60,15 +60,15 @@ Design decisions:
 3. Open Actions > LLM Eval (DeepEval) > Run workflow and pick:
    - suite: `smoke` (16 tests, one or more per area) or `full` (52 tests)
    - area: `all` or one area
-   - judge model: Flash-Lite has a higher free daily limit, so use it for full runs
+   - judge model: keep a Flash-Lite model. On the free tier `gemini-3.5-flash` allows only about 20 requests a day, which a single run uses up
 4. When the run finishes, the job summary shows a score table per area, failed checks with the judge's reason, budgets, and the regression result. The HTML report and `scores.json` are in the run's artifacts.
 
-The offline workflow runs lint and the 86 unit tests on every push. It needs no keys and uses no quota.
+The offline workflow runs lint and the 90 unit tests on every push. It needs no keys and uses no quota.
 
 ### Free-tier notes
 
 - A smoke run makes a few hundred judge calls and can take 30 to 60 minutes, because calls are spaced 6 seconds apart (`JUDGE_MIN_INTERVAL_S`) to stay under the per-minute limit. A 429 is retried after the delay Google suggests, so a rate limit slows the run down instead of failing it.
-- Free limits change. If a full run hits the daily cap, run one area at a time or switch to Flash-Lite.
+- Free limits change. When the daily cap runs out, the judge stops with a clear error instead of retrying. Run one area at a time, switch to the other Flash-Lite model, or wait for the daily reset.
 - Only use made-up data. On Gemini's free tier, prompts can be used to improve Google's products.
 
 ### Setting the baseline

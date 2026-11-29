@@ -21,6 +21,7 @@ def _client_error(code: int, message: str) -> ClientError:
 def test_retry_delay_read_from_error_body():
     error = _client_error(429, "quota exceeded, 'retryDelay': '23s'")
     assert retry_delay_seconds(error) == 24
+    assert retry_delay_seconds(_client_error(429, "'retryDelay': '3600s'")) == judge_module.MAX_RETRY_S
     assert retry_delay_seconds(_client_error(429, "quota exceeded")) == judge_module.DEFAULT_RETRY_S
 
 
@@ -81,3 +82,37 @@ def test_other_client_errors_are_raised(judge, monkeypatch):
     _script(monkeypatch, [_client_error(403, "permission denied")], [])
     with pytest.raises(ClientError):
         judge.generate("prompt", Verdicts)
+
+
+class ReadTimeout(Exception):
+    """Stands in for an HTTP library's timeout class, matched by name."""
+
+
+def test_transient_error_detection():
+    assert judge_module.is_transient(TimeoutError())
+    assert judge_module.is_transient(ReadTimeout())
+    assert not judge_module.is_transient(ValueError("bad"))
+
+
+def test_generate_retries_timeouts(judge, monkeypatch):
+    seen = []
+    _script(monkeypatch, [ReadTimeout(), ReadTimeout(), ("ok", 0.0)], seen)
+    assert judge.generate("prompt") == ("ok", 0.0)
+    assert len(seen) == 3
+
+
+def test_generate_does_not_retry_programming_errors(judge, monkeypatch):
+    seen = []
+    _script(monkeypatch, [ValueError("bug")], seen)
+    with pytest.raises(ValueError):
+        judge.generate("prompt")
+    assert len(seen) == 1
+
+
+def test_daily_quota_fails_fast_without_retrying(judge, monkeypatch):
+    seen = []
+    daily = _client_error(429, "quotaId GenerateRequestsPerDayPerProjectPerModel-FreeTier, 'retryDelay': '68902s'")
+    _script(monkeypatch, [daily, ("never reached", 0.0)], seen)
+    with pytest.raises(judge_module.DailyQuotaExhausted, match="JUDGE_MODEL"):
+        judge.generate("prompt")
+    assert len(seen) == 1
